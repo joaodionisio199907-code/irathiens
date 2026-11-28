@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Irathiens | Organización Star Citizen</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
@@ -15,17 +15,24 @@
             --accent: #ffb347;
             --text: #e6f1ff;
             --muted: #9fb3c8;
-            --border: rgba(255, 154, 31, 0.2);
-            --glass: rgba(11, 18, 32, 0.85);
-            --shadow: rgba(255, 154, 31, 0.15);
+            --border: rgba(255, 154, 31, 0.28);
+            --glass: rgba(11, 18, 32, 0.82);
+            --shadow: rgba(255, 154, 31, 0.2);
             --success: #00ff88;
             --discord: #5865F2;
         }
 
-        * { box-sizing: border-box; transition: all 0.3s ease; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
-            margin: 0;
             font-family: 'Inter', sans-serif;
             background-color: var(--bg);
             color: var(--text);
@@ -33,32 +40,82 @@
             overflow-x: hidden;
             position: relative;
             user-select: none;
+            line-height: 1.55;
         }
 
-        body::after {
-            content: "";
+        /* BARRA DE PROGRESO DE SCROLL */
+        #scrollProgress {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent), #fff);
+            box-shadow: 0 0 12px var(--primary);
+            z-index: 2000;
+            transition: width 0.08s linear;
+        }
+
+        /* CAPAS DE FONDO CYBERPUNK / VERSO */
+        .bg-photo {
+            position: fixed;
+            inset: 0;
             background-image: url('img/Irathsky.png');
             background-size: cover;
             background-position: center;
-            opacity: 0.4;
-            z-index: -2;
+            opacity: 0.34;
+            z-index: -4;
+            animation: panVerso 32s ease-in-out infinite alternate;
         }
 
+        @keyframes panVerso {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.1) translate(-1.5%, -1%); }
+        }
+
+        #cyberCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        .crt-scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(255, 154, 31, 0.025) 4px
+            );
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .radial-mask {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 70% 25%, rgba(255, 154, 31, 0.09), transparent 55%),
+                        radial-gradient(circle at center, transparent 25%, rgba(6, 11, 20, 0.9) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* HEADER */
         header {
             position: sticky;
             top: 0;
-            z-index: 100;
-            background: rgba(6, 11, 20, 0.9);
-            backdrop-filter: blur(15px);
+            z-index: 1000;
+            background: rgba(6, 11, 20, 0.88);
+            backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
         }
 
         .nav-container {
-            max-width: 1200px;
+            max-width: 1260px;
             margin: auto;
-            padding: 0.8rem 1.5rem;
+            padding: 0.85rem 1.5rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -67,42 +124,104 @@
         .logo {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
-            font-family: 'Orbitron', sans-serif;
+            gap: 0.85rem;
             text-decoration: none;
         }
 
-        .logo-text { color: var(--primary); }
-        .logo-img { height: 32px; }
+        .logo-img {
+            height: 35px;
+            filter: drop-shadow(0 0 10px rgba(255, 154, 31, 0.45));
+            transition: transform 0.35s ease;
+        }
 
-        .nav-menu { display: flex; align-items: center; }
+        .logo:hover .logo-img {
+            transform: scale(1.12) rotate(-8deg);
+        }
 
-        .nav-menu a {
-            margin-left: 1.5rem;
-            color: var(--muted);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.85rem;
+        .logo-text {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+            color: var(--primary);
             text-transform: uppercase;
         }
 
-        .nav-menu a:hover { color: var(--primary); }
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.6rem;
+        }
+
+        .nav-menu > a {
+            color: var(--muted);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.76rem;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            position: relative;
+            padding: 6px 2px;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .nav-menu > a:hover {
+            color: #fff;
+            transform: skewX(-8deg);
+        }
+
+        .nav-menu > a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.25s ease;
+        }
+
+        .nav-menu > a:hover::before {
+            width: 100%;
+        }
+
+        .btn-login-nav {
+            color: #060b14 !important;
+            background: var(--primary);
+            padding: 8px 20px !important;
+            transform: skewX(-12deg);
+            box-shadow: 4px 4px 0 rgba(255, 179, 71, 0.25);
+        }
+
+        .btn-login-nav:hover {
+            background: var(--accent) !important;
+            transform: skewX(-12deg) translateY(-2px) !important;
+        }
+
+        .btn-login-nav::before {
+            display: none !important;
+        }
 
         .user-dropdown {
             position: relative;
             display: inline-block;
-            margin-left: 1.5rem;
-            padding-bottom: 15px;
-            margin-bottom: -15px;
+            padding-bottom: 12px;
+            margin-bottom: -12px;
         }
 
         .nav-user-name {
             color: var(--primary);
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             text-transform: uppercase;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            background: rgba(255, 154, 31, 0.08);
+            transform: skewX(-10deg);
+            display: inline-block;
         }
 
         .dropdown-content {
@@ -111,23 +230,36 @@
             right: 0;
             top: 100%;
             background: var(--bg-soft);
-            min-width: 180px;
-            border: 1px solid var(--border);
+            min-width: 190px;
+            border: 1px solid var(--primary);
             z-index: 1000;
-            border-radius: 4px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+            animation: snapIn 0.2s ease;
+        }
+
+        @keyframes snapIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .dropdown-content a {
             color: var(--text) !important;
             padding: 12px 16px !important;
-            margin: 0 !important;
             display: block;
-            font-size: 0.75rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
-        .user-dropdown:hover .dropdown-content { display: block; }
+        .dropdown-content a:hover {
+            background: rgba(255, 154, 31, 0.16);
+        }
+
+        .user-dropdown:hover .dropdown-content {
+            display: block;
+        }
 
         .menu-toggle {
             display: none;
@@ -137,286 +269,1202 @@
             background: none;
             border: none;
         }
-        .menu-toggle span { width: 25px; height: 2px; background: var(--primary); }
 
-        .hero { max-width: 1200px; margin: 80px auto; padding: 0 20px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; }
-        .hero-content h1 { font-family: 'Orbitron'; font-size: 3.5rem; color: #fff; margin: 0; text-shadow: 0 0 20px rgba(255,154,31,0.3); }
-        .btn-main { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #000; padding: 15px 35px; border-radius: 8px; font-family: 'Orbitron'; font-weight: 700; text-decoration: none; margin-top: 20px; }
-        .status-panel { background: var(--glass); border: 1px solid var(--border); border-radius: 15px; padding: 30px; }
-        .info-grid { max-width: 1200px; margin: 80px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; padding: 0 20px; }
-        .info-card { background: var(--glass); border: 1px solid var(--border); padding: 30px; border-radius: 12px; }
-
-        /* NUEVA SECCIÓN DE REFERIDO (ESTILOS COHERENTES Y RESPONSIVOS) */
-        .referral-section {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
+        .menu-toggle span {
+            width: 26px;
+            height: 2px;
+            background: var(--primary);
         }
-        .referral-card {
-            background: linear-gradient(90deg, rgba(255, 154, 31, 0.1) 0%, rgba(6, 11, 20, 0.9) 100%);
+
+        /* HERO ESTILO GTA 6 + CYBERPUNK + STAR CITIZEN */
+        .hero {
+            max-width: 1260px;
+            margin: 75px auto 50px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .gta-kicker {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #060b14;
+            background: var(--primary);
+            padding: 4px 12px;
+            transform: skewX(-14deg);
+            margin-bottom: 18px;
+            box-shadow: 4px 4px 0 rgba(255, 179, 71, 0.3);
+        }
+
+        .gta-kicker span {
+            display: inline-block;
+            transform: skewX(14deg);
+        }
+
+        .hero-content h1 {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 5.2vw, 4.35rem);
+            font-weight: 800;
+            line-height: 0.98;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            transform: skewX(-5deg);
+            margin-bottom: 22px;
+            color: #fff;
+            text-shadow: 4px 4px 0 rgba(255, 154, 31, 0.25), 0 0 30px rgba(255, 154, 31, 0.2);
+            animation: glitchPulse 6.5s infinite;
+        }
+
+        @keyframes glitchPulse {
+            0%, 94%, 100% {
+                text-shadow: 4px 4px 0 rgba(255, 154, 31, 0.25), 0 0 30px rgba(255, 154, 31, 0.2);
+                transform: skewX(-5deg) translate(0, 0);
+            }
+            95% {
+                text-shadow: -4px 0 var(--primary), 4px 0 var(--accent);
+                transform: skewX(-5deg) translate(-2px, 1px);
+            }
+            96% {
+                text-shadow: 4px 0 var(--accent), -4px 0 var(--primary);
+                transform: skewX(-5deg) translate(2px, -1px);
+            }
+        }
+
+        .hero-content p {
+            color: var(--muted);
+            font-size: 1.12rem;
+            max-width: 560px;
+            margin-bottom: 32px;
+            border-left: 3px solid var(--primary);
+            padding-left: 16px;
+        }
+
+        .btn-main {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(120deg, var(--primary), var(--accent));
+            color: #060b14;
+            padding: 16px 36px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 0.88rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            transform: skewX(-12deg);
+            box-shadow: 6px 6px 0 rgba(255, 154, 31, 0.22);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-main > * {
+            transform: skewX(12deg);
+        }
+
+        .btn-main::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transition: left 0.55s ease;
+        }
+
+        .btn-main:hover {
+            transform: skewX(-12deg) translate(-2px, -3px);
+            box-shadow: 9px 9px 0 rgba(255, 154, 31, 0.35);
+        }
+
+        .btn-main:hover::after {
+            left: 140%;
+        }
+
+        /* PANEL DE ESTADO */
+        .status-panel {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
             border: 1px solid var(--border);
-            border-radius: 15px;
+            border-top: 3px solid var(--primary);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            animation: panelHover 5s ease-in-out infinite;
+        }
+
+        .status-panel::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 45px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 154, 31, 0.09), transparent);
+            animation: scanSweep 4.5s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanSweep {
+            0% { top: -30%; }
+            100% { top: 130%; }
+        }
+
+        @keyframes panelHover {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .status-panel h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-panel h3::after {
+            content: '///';
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            font-size: 0.8rem;
+        }
+
+        .status-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 14px;
+            background: rgba(6, 11, 20, 0.65);
+            border: 1px solid rgba(255, 154, 31, 0.15);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .status-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-ok {
+            color: var(--success);
+            font-weight: 700;
+            text-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+        }
+
+        .status-amber {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* CINTA MARQUESINA ANIMADA */
+        .ticker-strip {
+            max-width: 1260px;
+            margin: 15px auto 55px auto;
+            padding: 0 24px;
+        }
+
+        .ticker-box {
+            background: rgba(11, 18, 32, 0.78);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 10px 0;
+            position: relative;
+        }
+
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            gap: 42px;
+            animation: tickerScroll 26s linear infinite;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .ticker-box:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ENCABEZADOS DE SECCIÓN */
+        .section-header {
+            max-width: 1260px;
+            margin: 0 auto 28px auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--primary);
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fff;
+            transform: skewX(-5deg);
+        }
+
+        /* GRID DE PILARES (ESTILO TARJETAS DE MENÚ GTA 6) */
+        .info-grid {
+            max-width: 1260px;
+            margin: 0 auto 75px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 26px;
+            padding: 0 24px;
+        }
+
+        .info-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 34px 28px;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            transform: scaleX(0.35);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+
+        .info-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 154, 31, 0.14);
+        }
+
+        .info-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-num {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: rgba(255, 154, 31, 0.25);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3 {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            color: var(--muted);
+            font-size: 0.98rem;
+        }
+
+        /* NUEVA SECCIÓN: ORIGEN & LORE DE IRATHIENS */
+        .lore-section {
+            max-width: 1260px;
+            margin: 30px auto 80px auto;
+            padding: 0 24px;
+        }
+
+        .lore-panel {
+            background: linear-gradient(125deg, rgba(11, 18, 32, 0.92) 0%, rgba(6, 11, 20, 0.95) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+        }
+
+        .lore-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        .lore-copy h2 {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 14px;
+            transform: skewX(-4deg);
+        }
+
+        .lore-copy p {
+            color: var(--muted);
+            font-size: 1.02rem;
+            margin-bottom: 14px;
+        }
+
+        .lore-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .metric-box {
+            background: rgba(6, 11, 20, 0.72);
+            border: 1px solid rgba(255, 154, 31, 0.2);
+            padding: 20px;
+            position: relative;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .metric-box:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .metric-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .metric-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* NUEVA SECCIÓN: DOCTRINA OPERATIVA (3 FASES) */
+        .doctrine-section {
+            max-width: 1260px;
+            margin: 30px auto 80px auto;
+            padding: 0 24px;
+        }
+
+        .doctrine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .doctrine-step {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 28px;
+            position: relative;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .doctrine-step:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: 0 14px 32px rgba(255, 154, 31, 0.14);
+        }
+
+        .step-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #060b14;
+            background: var(--accent);
+            padding: 3px 10px;
+            transform: skewX(-12deg);
+            margin-bottom: 14px;
+        }
+
+        .step-badge span {
+            display: inline-block;
+            transform: skewX(12deg);
+        }
+
+        .doctrine-step h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.08rem;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .doctrine-step p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        /* SECCIÓN DE REFERIDO */
+        .referral-section {
+            max-width: 1260px;
+            margin: 36px auto;
+            padding: 0 24px;
+        }
+
+        .referral-card {
+            background: linear-gradient(105deg, rgba(255, 154, 31, 0.14) 0%, rgba(11, 18, 32, 0.92) 65%);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
             padding: 40px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 24px;
             position: relative;
             overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
+
+        .referral-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(255, 154, 31, 0.14);
+        }
+
         .referral-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; width: 4px; height: 100%;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
             background: var(--primary);
-            box-shadow: 0 0 15px var(--primary);
+            box-shadow: 0 0 18px var(--primary);
         }
-        .referral-info h2 { font-family: 'Orbitron'; color: #fff; margin: 0 0 10px 0; font-size: 1.8rem; }
-        .referral-info p { color: var(--muted); margin: 0; font-size: 1rem; }
-        .referral-code-badge { color: var(--primary); font-family: 'Orbitron'; font-weight: bold; font-size: 1.2rem; background: rgba(255, 154, 31, 0.1); padding: 6px 12px; border-radius: 4px; border: 1px dashed var(--border); display: inline-block; margin-top: 10px; letter-spacing: 1px; }
 
-        /* Nueva sección Discord */
-        .discord-section {
-            max-width: 1200px;
-            margin: 40px auto 60px auto;
-            padding: 0 20px;
+        .referral-info h2 {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-size: 1.85rem;
+            letter-spacing: 0.5px;
         }
+
+        .referral-info p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .referral-code-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 8px 16px;
+            background: rgba(6, 11, 20, 0.85);
+            border: 1px dashed var(--primary);
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .referral-code-box:hover {
+            background: rgba(255, 154, 31, 0.15);
+            transform: scale(1.02);
+        }
+
+        .referral-code-badge {
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+        }
+
+        .copy-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            color: var(--text);
+            background: rgba(255, 154, 31, 0.2);
+            padding: 3px 8px;
+        }
+
+        /* SECCIÓN DISCORD */
+        .discord-section {
+            max-width: 1260px;
+            margin: 36px auto 75px auto;
+            padding: 0 24px;
+        }
+
         .discord-card {
-            background: linear-gradient(90deg, rgba(88, 101, 242, 0.1) 0%, rgba(6, 11, 20, 0.9) 100%);
-            border: 1px solid rgba(88, 101, 242, 0.4);
-            border-radius: 15px;
+            background: linear-gradient(105deg, rgba(88, 101, 242, 0.15) 0%, rgba(11, 18, 32, 0.92) 65%);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(88, 101, 242, 0.45);
             padding: 40px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 24px;
             position: relative;
             overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
+
+        .discord-card:hover {
+            border-color: var(--discord);
+            box-shadow: 0 15px 40px rgba(88, 101, 242, 0.2);
+        }
+
         .discord-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; width: 4px; height: 100%;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
             background: var(--discord);
-            box-shadow: 0 0 15px var(--discord);
+            box-shadow: 0 0 18px var(--discord);
         }
-        .discord-info h2 { font-family: 'Orbitron'; color: #fff; margin: 0 0 10px 0; font-size: 1.8rem; }
-        .discord-info p { color: var(--muted); margin: 0; font-size: 1rem; }
+
+        .discord-info h2 {
+            font-family: 'Syne', 'Orbitron', sans-serif;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-size: 1.85rem;
+        }
+
+        .discord-info p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
         .btn-discord {
             background: var(--discord);
             color: #fff;
-            padding: 15px 30px;
-            border-radius: 5px;
+            padding: 15px 32px;
             text-decoration: none;
-            font-family: 'Orbitron';
-            font-weight: bold;
-            display: flex;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
-            box-shadow: 0 0 20px rgba(88, 101, 242, 0.3);
+            transform: skewX(-12deg);
+            box-shadow: 6px 6px 0 rgba(88, 101, 242, 0.28);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
         }
+
+        .btn-discord > * {
+            transform: skewX(12deg);
+        }
+
         .btn-discord:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 25px rgba(88, 101, 242, 0.5);
+            transform: skewX(-12deg) translate(-2px, -3px);
+            box-shadow: 9px 9px 0 rgba(88, 101, 242, 0.42);
             filter: brightness(1.1);
         }
 
-        footer { padding: 40px; text-align: center; border-top: 1px solid var(--border); color: var(--muted); margin-top: 50px; }
-
-        .chat-bubble { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; background: rgba(6, 11, 20, 0.8); border: 2px solid var(--primary); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 3000; }
-        
-        .music-bubble { 
-            position: fixed; bottom: 20px; left: 95px; width: 60px; height: 60px; 
-            background: rgba(6, 11, 20, 0.8); border: 2px solid var(--primary); 
-            border-radius: 50%; display: flex; justify-content: center; align-items: center; 
-            cursor: pointer; z-index: 3000; transition: 0.3s;
+        /* FOOTER */
+        footer {
+            padding: 36px 20px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            background: rgba(6, 11, 20, 0.92);
+            color: var(--muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
         }
-        .music-bubble span { font-family: 'Orbitron'; font-size: 0.65rem; color: var(--primary); font-weight: bold; }
-        .music-playing { animation: pulse 2s infinite; background: rgba(255,154,31,0.15); }
 
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(255, 154, 31, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(255, 154, 31, 0); }
+        /* CONTROLES FLOTANTES */
+        .chat-bubble, .music-bubble {
+            position: fixed;
+            bottom: 22px;
+            width: 58px;
+            height: 58px;
+            background: rgba(6, 11, 20, 0.9);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 3000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.75);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .chat-bubble { left: 22px; }
+        .music-bubble { left: 94px; }
+
+        .chat-bubble:hover, .music-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 154, 31, 0.5);
+        }
+
+        .music-bubble span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .music-playing {
+            animation: pulseAmber 2s infinite;
+            background: rgba(255, 154, 31, 0.16);
+        }
+
+        @keyframes pulseAmber {
+            0% { box-shadow: 0 0 0 0 rgba(255, 154, 31, 0.75); }
+            70% { box-shadow: 0 0 0 16px rgba(255, 154, 31, 0); }
             100% { box-shadow: 0 0 0 0 rgba(255, 154, 31, 0); }
         }
 
-        .chat-window { position: fixed; bottom: 90px; left: 20px; width: 330px; height: 420px; background: rgba(6, 11, 20, 0.95); border: 1px solid var(--primary); display: none; flex-direction: column; z-index: 2999; border-radius: 8px; overflow: hidden; }
-        .chat-window.active { display: flex; }
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .msg { font-size: 0.75rem; padding: 8px; border-left: 2px solid var(--accent); background: rgba(255,255,255,0.03); }
+        /* VENTANA DE CHAT */
+        .chat-window {
+            position: fixed;
+            bottom: 92px;
+            left: 22px;
+            width: 340px;
+            height: 425px;
+            background: rgba(6, 11, 20, 0.96);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--primary);
+            display: none;
+            flex-direction: column;
+            z-index: 2999;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            animation: popChat 0.25s ease;
+        }
 
-        @media (max-width: 768px) {
+        @keyframes popChat {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            font-size: 0.78rem;
+            padding: 9px 11px;
+            border-left: 2px solid var(--accent);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* SCROLL REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* MÓVIL */
+        @media (max-width: 900px) {
             .menu-toggle { display: flex; }
-            .nav-menu { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: var(--bg-soft); flex-direction: column; padding: 20px; border-bottom: 1px solid var(--border); }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(11, 18, 32, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 24px 20px;
+                gap: 1.2rem;
+                border-bottom: 1px solid var(--border);
+            }
+
             .nav-menu.mobile-active { display: flex; }
-            .hero { grid-template-columns: 1fr; text-align: center; }
-            .music-bubble { left: auto; right: 20px; }
-            .referral-card { text-align: center; justify-content: center; }
-            .discord-card { text-align: center; justify-content: center; }
+
+            .hero, .lore-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 32px;
+            }
+
+            .hero {
+                margin-top: 45px;
+            }
+
+            .hero-content h1, .lore-copy h2, .section-title {
+                transform: none;
+            }
+
+            .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+                border-left: none;
+                border-top: 2px solid var(--primary);
+                padding-left: 0;
+                padding-top: 12px;
+            }
+
+            .lore-panel {
+                padding: 28px 20px;
+            }
+
+            .referral-card, .discord-card {
+                text-align: center;
+                justify-content: center;
+                padding: 30px 20px;
+            }
+
+            .music-bubble {
+                left: auto;
+                right: 22px;
+            }
+
+            .chat-window {
+                width: calc(100% - 44px);
+                left: 22px;
+            }
         }
     </style>
 </head>
-<body oncontextmenu="return false;"> 
+<body oncontextmenu="return false;">
 
-<header>
-    <div class="nav-container">
-        <a href="/" class="logo">
-            <img src="logo.png" alt="Logo" class="logo-img"> 
-            <span class="logo-text">IRATHIENS</span>
-        </a>
-        <button class="menu-toggle" onclick="document.querySelector('.nav-menu').classList.toggle('mobile-active')">
-            <span></span><span></span><span></span>
-        </button>
-        <nav class="nav-menu">
-            <a href="/">INICIO</a>
-            <a href="wiki.html">WIKI</a>
-            <a href="banco.html">Finanzas</a>
-            <a href="ShopySpaceStarCitizen.html">ShopySpace</a>
-            
-            <div id="auth-guest"><a href="login" style="color: var(--primary); border: 1px solid var(--border); padding: 5px 15px; border-radius: 4px;">LOGIN</a></div>
-            <div id="auth-user" class="user-dropdown" style="display: none;">
-                <span id="nav-username" class="nav-user-name">CIUDADANO</span>
-                <div class="dropdown-content">
-                    <a href="perfil">MI PERFIL</a>
-                    <a href="#" onclick="handleLogout()" style="color: #ff4444 !important;">CERRAR SESIÓN</a>
+    <div id="scrollProgress"></div>
+    <div class="bg-photo"></div>
+    <canvas id="cyberCanvas"></canvas>
+    <div class="crt-scanlines"></div>
+    <div class="radial-mask"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="logo.png" alt="Logo" class="logo-img">
+                <span class="logo-text">IRATHIENS</span>
+            </a>
+            <button class="menu-toggle" aria-label="Menú" onclick="document.querySelector('.nav-menu').classList.toggle('mobile-active')">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="nav-menu">
+                <a href="/">INICIO</a>
+                <a href="#lore">LORE</a>
+                <a href="#doctrina">DOCTRINA</a>
+                <a href="banco.html">Finanzas</a>
+
+                <div id="auth-guest">
+                    <a href="login" class="btn-login-nav"><span>LOGIN</span></a>
+                </div>
+                <div id="auth-user" class="user-dropdown" style="display: none;">
+                    <span id="nav-username" class="nav-user-name">CIUDADANO</span>
+                    <div class="dropdown-content">
+                        <a href="perfil">MI PERFIL</a>
+                        <a href="#" onclick="handleLogout()" style="color: #ff4444 !important;">CERRAR SESIÓN</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content reveal">
+            <div class="gta-kicker"><span>STAR CITIZEN // DIVISIÓN HISPANA</span></div>
+            <h1>FORJANDO ALIANZAS EN EL VERSO</h1>
+            <p>Irathiens es una organización de Star Citizen centrada en la cooperación y estrategia.</p>
+            <a class="btn-main" href="https://robertsspaceindustries.com/en/orgs/IRATH" target="_blank">
+                <span>Solicitar Ingreso</span>
+            </a>
+        </div>
+
+        <div class="status-panel reveal">
+            <h3>ORGANIZATION_STATUS</h3>
+            <div class="status-line">
+                <span>OPERACIONES</span>
+                <span class="status-ok">✔ ACTIVA</span>
+            </div>
+            <div class="status-line">
+                <span>UNIDAD</span>
+                <span class="status-amber">IRATHIENS // ES</span>
+            </div>
+            <div class="status-line">
+                <span>ADAPTACIÓN</span>
+                <span class="status-ok">EVOLUTIVA</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CINTA TÁCTICA ANIMADA -->
+    <div class="ticker-strip reveal">
+        <div class="ticker-box">
+            <div class="ticker-track">
+                <span>/// IRATHIENS STAR CITIZEN ORG</span>
+                <span>/// COOPERACIÓN &amp; ESTRATEGIA TÁCTICA</span>
+                <span>/// LINAJE BIOINGENIERIL ADAPTATIVO</span>
+                <span>/// OPERACIONES CONJUNTAS EN EL VERSO</span>
+                <span>/// IRATHIENS STAR CITIZEN ORG</span>
+                <span>/// COOPERACIÓN &amp; ESTRATEGIA TÁCTICA</span>
+                <span>/// LINAJE BIOINGENIERIL ADAPTATIVO</span>
+                <span>/// OPERACIONES CONJUNTAS EN EL VERSO</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header reveal">
+        <span class="section-tag">// PILARES DE LA ORGANIZACIÓN</span>
+        <h2 class="section-title">ESTRUCTURA EN EL VERSO</h2>
+    </div>
+
+    <section class="info-grid">
+        <div class="info-card reveal tilt-card">
+            <div class="card-num">01</div>
+            <h3>EVENTOS</h3>
+            <p>Operaciones conjuntas tácticas.</p>
+        </div>
+        <div class="info-card reveal tilt-card">
+            <div class="card-num">02</div>
+            <h3>DIPLOMACIA</h3>
+            <p>Gestión de alianzas.</p>
+        </div>
+        <div class="info-card reveal tilt-card">
+            <div class="card-num">03</div>
+            <h3>MIEMBROS</h3>
+            <p>Estructura clara.</p>
+        </div>
+    </section>
+
+    <!-- NUEVA SECCIÓN: ORIGEN & LORE -->
+    <section class="lore-section reveal" id="lore">
+        <div class="lore-panel">
+            <div class="lore-grid">
+                <div class="lore-copy">
+                    <div class="gta-kicker"><span>ARCHIVO GENÉTICO // LORE IRATHIENS</span></div>
+                    <h2>ADN ADAPTATIVO, MENTE ESTRATÉGICA</h2>
+                    <p>En nuestro lore, los IraThiens fueron bioingenierizados como una estirpe adaptable y en constante evolución por un creador renegado, forjando una identidad resiliente frente a los desafíos del espacio profundo.</p>
+                    <p>Esa misma capacidad de adaptación define a nuestra organización hispana en Star Citizen: ajustar formaciones, rutas y tácticas en tiempo real junto a nuestros aliados.</p>
+                </div>
+                <div class="lore-metrics">
+                    <div class="metric-box">
+                        <div class="metric-val">BIO-ADAPT</div>
+                        <div class="metric-label">Evolución Continua</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-val">TÁCTICA</div>
+                        <div class="metric-label">Operaciones Conjuntas</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-val">ALIANZAS</div>
+                        <div class="metric-label">Diplomacia Activa</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-val">ESPAÑOL</div>
+                        <div class="metric-label">Comunidad Coordinada</div>
+                    </div>
                 </div>
             </div>
-        </nav>
-    </div>
-</header>
-
-<section class="hero">
-    <div class="hero-content">
-        <h1>FORJANDO ALIANZAS EN EL VERSO</h1>
-        <p>Irathiens es una organización de Star Citizen centrada en la cooperación y estrategia.</p>
-        <a class="btn-main" href="https://robertsspaceindustries.com/en/orgs/IRATH" target="_blank">Solicitar Ingreso</a>
-    </div>
-    <div class="status-panel">
-        <h3 style="font-family: 'Orbitron'; color: var(--primary); margin: 0 0 15px 0;">ORGANIZATION_STATUS</h3>
-        <div style="display:flex; justify-content:space-between;"><span>OPERACIONES</span><span style="color: #00ff88; font-weight:bold;">✔ ACTIVA</span></div>
-    </div>
-</section>
-
-<section class="info-grid">
-    <div class="info-card"><h3>EVENTOS</h3><p>Operaciones conjuntas tácticas.</p></div>
-    <div class="info-card"><h3>DIPLOMACIA</h3><p>Gestión de alianzas.</p></div>
-    <div class="info-card"><h3>MIEMBROS</h3><p>Estructura clara.</p></div>
-</section>
-
-<section class="referral-section">
-    <div class="referral-card">
-        <div class="referral-info">
-            <h2>CÓDIGO DE REFERIDO</h2>
-            <p>Utiliza nuestro código al registrarte para obtener 5,000 UEC iniciales en el juego:</p>
-            <div class="referral-code-badge">STAR-4WBJ-G6Q4</div>
         </div>
-        <a href="https://www.robertsspaceindustries.com/enlist?referral=STAR-4WBJ-G6Q4" target="_blank" class="btn-main" style="margin-top: 0;">
-            CREAR CUENTA
-        </a>
-    </div>
-</section>
+    </section>
 
-<section class="discord-section">
-    <div class="discord-card">
-        <div class="discord-info">
-            <h2>CENTRO DE COMUNICACIONES</h2>
-            <p>Únete a nuestra frecuencia de Discord para coordinar misiones en tiempo real.</p>
+    <!-- NUEVA SECCIÓN: DOCTRINA OPERATIVA -->
+    <section class="doctrine-section reveal" id="doctrina">
+        <div class="section-header" style="padding: 0; margin-bottom: 24px;">
+            <span class="section-tag">// PROTOCOLO DE MISIÓN</span>
+            <h2 class="section-title">DOCTRINA DE COMANDO</h2>
         </div>
-        <a href="https://discord.gg/nytraSjZjR" target="_blank" class="btn-discord">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/></svg>
-            UNIRSE AL DISCORD
-        </a>
+        <div class="doctrine-grid">
+            <div class="doctrine-step tilt-card">
+                <div class="step-badge"><span>FASE 01 // briefing</span></div>
+                <h3>PLANIFICACIÓN &amp; COHESIÓN</h3>
+                <p>Coordinación previa de roles, objetivos y frecuencias antes de saltar al sector asignado.</p>
+            </div>
+            <div class="doctrine-step tilt-card">
+                <div class="step-badge"><span>FASE 02 // despliegue</span></div>
+                <h3>EJECUCIÓN ADAPTATIVA</h3>
+                <p>Respuesta ágil ante imprevistos en el Verso mediante cooperación directa entre escuadras.</p>
+            </div>
+            <div class="doctrine-step tilt-card">
+                <div class="step-badge"><span>FASE 03 // consolidación</span></div>
+                <h3>ALIANZA &amp; PROGRESO</h3>
+                <p>Fortalecimiento de la organización, apoyo entre miembros y construcción de vínculos duraderos.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="referral-section reveal">
+        <div class="referral-card">
+            <div class="referral-info">
+                <h2>CÓDIGO DE REFERIDO</h2>
+                <p>Utiliza nuestro código al registrarte para obtener 5,000 UEC iniciales en el juego:</p>
+                <div class="referral-code-box" onclick="copyReferral()" title="Copiar código">
+                    <span class="referral-code-badge" id="refCode">STAR-4WBJ-G6Q4</span>
+                    <span class="copy-tag" id="copyStatus">COPIAR</span>
+                </div>
+            </div>
+            <a href="https://www.robertsspaceindustries.com/enlist?referral=STAR-4WBJ-G6Q4" target="_blank" class="btn-main">
+                <span>CREAR CUENTA</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="discord-section reveal">
+        <div class="discord-card">
+            <div class="discord-info">
+                <h2>CENTRO DE COMUNICACIONES</h2>
+                <p>Únete a nuestra frecuencia de Discord para coordinar misiones en tiempo real.</p>
+            </div>
+            <a href="https://discord.gg/nytraSjZjR" target="_blank" class="btn-discord">
+                <span>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 6px;"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                    UNIRSE AL DISCORD
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <footer>© 2025 IRATHIENS ORGANIZATION</footer>
+
+    <div class="chat-bubble" onclick="toggleChat()"><span style="color:var(--primary); font-family:'Orbitron'; font-weight:bold;">&gt;_</span></div>
+    <div class="music-bubble" id="musicBubble" onclick="toggleMusic()"><span id="musicStatus">OFF</span></div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header" style="background:var(--primary); color:#000; padding:11px; font-family:'Orbitron'; font-size:0.72rem; font-weight:700; display:flex; justify-content:space-between;">
+            <span>IRATHIENS_COMM_LINK</span><span>[READ_ONLY]</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-footer-lock" onclick="window.location.href='login'" style="padding:14px; text-align:center; cursor:pointer; background:rgba(255,154,31,0.12); border-top:1px solid var(--border);">
+            <span style="color:var(--primary); font-size:0.72rem; font-family:'Orbitron'; font-weight:700;">ACCEDER PARA TRANSMITIR</span>
+        </div>
     </div>
-</section>
 
-<footer>© 2025 IRATHIENS ORGANIZATION</footer>
+    <audio id="bg-music" loop><source src="musicamenu.mp3" type="audio/mpeg"></audio>
 
-<div class="chat-bubble" onclick="toggleChat()"><span style="color:var(--primary); font-family:'Orbitron'; font-weight:bold;">>_</span></div>
-<div class="music-bubble" id="musicBubble" onclick="toggleMusic()"><span id="musicStatus">OFF</span></div>
+    <script>
+        /* BARRA DE PROGRESO AL SCROLL */
+        const progressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            progressBar.style.width = `${scrolled}%`;
+        }, { passive: true });
 
-<div class="chat-window" id="chatWindow">
-    <div class="chat-header" style="background:var(--primary); color:#000; padding:10px; font-family:'Orbitron'; font-size:0.7rem; display:flex; justify-content:space-between;">
-        <span>IRATHIENS_COMM_LINK</span><span>[READ_ONLY]</span>
-    </div>
-    <div class="chat-messages" id="chatMessages"></div>
-    <div class="chat-footer-lock" onclick="window.location.href='login'" style="padding:15px; text-align:center; cursor:pointer; background:rgba(255,154,31,0.1)">
-        <span style="color:var(--primary); font-size:0.7rem; font-family:'Orbitron'">ACCEDER PARA TRANSMITIR</span>
-    </div>
-</div>
+        /* PARTICULAS CYBERPUNK + ESTRELLAS DEL VERSO */
+        const canvas = document.getElementById('cyberCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
 
-<audio id="bg-music" loop><source src="musicamenu.mp3" type="audio/mpeg"></audio>
-
-<script>
-    const SB_URL = 'https://dfizvgagofsctgwzksgd.supabase.co';
-    const SB_KEY = 'sb_publishable_3iByg_zBXp4C-SCtfeIiDw_NeyfB3wR'; 
-    const _supabase = supabase.createClient(SB_URL, SB_KEY);
-
-    function toggleChat() { document.getElementById('chatWindow').classList.toggle('active'); }
-
-    const audio = document.getElementById('bg-music');
-    const musicBubble = document.getElementById('musicBubble');
-    const musicStatus = document.getElementById('musicStatus');
-    let isPlaying = false;
-    audio.volume = 0.3;
-
-    function toggleMusic() {
-        if (isPlaying) { audio.pause(); musicStatus.innerText = "OFF"; musicBubble.classList.remove('music-playing'); }
-        else { audio.play(); musicStatus.innerText = "ON"; musicBubble.classList.add('music-playing'); }
-        isPlaying = !isPlaying;
-    }
-
-    document.addEventListener('click', () => {
-        if(!isPlaying) {
-            audio.play().then(() => { musicStatus.innerText = "ON"; musicBubble.classList.add('music-playing'); isPlaying = true; }).catch(() => {});
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         }
-    }, { once: true });
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
 
-    async function checkSession() {
-        const { data: { user } } = await _supabase.auth.getUser();
-        if (user) {
-            document.getElementById('auth-guest').style.display = 'none';
-            document.getElementById('auth-user').style.display = 'inline-block';
-            let { data: profile } = await _supabase.from('perfiles').select('handle').eq('id', user.id).single();
-            document.getElementById('nav-username').innerText = (profile?.handle || user.email.split('@')[0]).toUpperCase();
+        for (let i = 0; i < 95; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -(Math.random() * 0.65 + 0.15),
+                size: Math.random() * 2 + 0.5,
+                amber: Math.random() > 0.5,
+                alpha: Math.random() * 0.75 + 0.2
+            });
         }
-    }
 
-    async function handleLogout() { await _supabase.auth.signOut(); window.location.reload(); }
+        function loopParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < -10) {
+                    p.y = canvas.height + 10;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
 
-    async function initIndexChat() {
-        let { data: msgs } = await _supabase.from('mensajes').select('*').order('created_at', { ascending: true }).limit(20);
-        if (msgs) msgs.forEach(m => renderMsg(m));
-        _supabase.channel('public-chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, payload => renderMsg(payload.new)).subscribe();
-    }
-
-    function renderMsg(data) {
-        const container = document.getElementById('chatMessages');
-        const div = document.createElement('div');
-        div.className = 'msg';
-        div.innerHTML = `<span style="color:var(--primary); font-weight:bold; font-size:0.6rem;">${data.user_name}</span><br><span style="color:#fff">${data.content}</span>`;
-        container.appendChild(div);
-        container.scrollTop = container.scrollHeight;
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73) || (e.ctrlKey && e.shiftKey && e.keyCode == 74) || (e.ctrlKey && e.keyCode == 85)) {
-            e.preventDefault();
-            return false;
+                ctx.fillStyle = p.amber
+                    ? `rgba(255, 154, 31, ${p.alpha})`
+                    : `rgba(230, 241, 255, ${p.alpha * 0.7})`;
+                ctx.fillRect(p.x, p.y, p.size, p.size * (p.amber ? 2.5 : 1));
+            });
+            requestAnimationFrame(loopParticles);
         }
-    });
+        loopParticles();
 
-    (function() {
-        let path = window.location.pathname;
-        if (path.endsWith('.html') || path.endsWith('/index')) {
-            let newPath = path.replace(/\.html$/, '').replace(/\/index$/, '/');
-            window.history.replaceState(null, '', newPath + window.location.search + window.location.hash);
+        /* EFECTO TILT 3D SUTIL EN TARJETAS (ESCRITORIO) */
+        if (window.matchMedia('(hover: hover)').matches) {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg) translateY(-6px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
         }
-    })();
 
-    checkSession();
-    initIndexChat();
-</script>
+        /* REVEAL AL SCROLL */
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 65);
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+        /* COPIAR CÓDIGO */
+        function copyReferral() {
+            const code = document.getElementById('refCode').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const tag = document.getElementById('copyStatus');
+                tag.innerText = 'COPIADO';
+                tag.style.color = '#00ff88';
+                setTimeout(() => {
+                    tag.innerText = 'COPIAR';
+                    tag.style.color = '';
+                }, 1800);
+            });
+        }
+
+        /* SUPABASE, CHAT, AUDIO Y PROTECCIONES */
+        const SB_URL = 'https://dfizvgagofsctgwzksgd.supabase.co';
+        const SB_KEY = 'sb_publishable_3iByg_zBXp4C-SCtfeIiDw_NeyfB3wR';
+        const _supabase = supabase.createClient(SB_URL, SB_KEY);
+
+        function toggleChat() {
+            document.getElementById('chatWindow').classList.toggle('active');
+        }
+
+        const audio = document.getElementById('bg-music');
+        const musicBubble = document.getElementById('musicBubble');
+        const musicStatus = document.getElementById('musicStatus');
+        let isPlaying = false;
+        audio.volume = 0.3;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicStatus.innerText = "OFF";
+                musicBubble.classList.remove('music-playing');
+            } else {
+                audio.play();
+                musicStatus.innerText = "ON";
+                musicBubble.classList.add('music-playing');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        document.addEventListener('click', () => {
+            if (!isPlaying) {
+                audio.play().then(() => {
+                    musicStatus.innerText = "ON";
+                    musicBubble.classList.add('music-playing');
+                    isPlaying = true;
+                }).catch(() => {});
+            }
+        }, { once: true });
+
+        async function checkSession() {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (user) {
+                document.getElementById('auth-guest').style.display = 'none';
+                document.getElementById('auth-user').style.display = 'inline-block';
+                let { data: profile } = await _supabase.from('perfiles').select('handle').eq('id', user.id).single();
+                document.getElementById('nav-username').innerText = (profile?.handle || user.email.split('@')[0]).toUpperCase();
+            }
+        }
+
+        async function handleLogout() {
+            await _supabase.auth.signOut();
+            window.location.reload();
+        }
+
+        async function initIndexChat() {
+            let { data: msgs } = await _supabase.from('mensajes').select('*').order('created_at', { ascending: true }).limit(20);
+            if (msgs) msgs.forEach(m => renderMsg(m));
+            _supabase.channel('public-chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, payload => renderMsg(payload.new)).subscribe();
+        }
+
+        function renderMsg(data) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'msg';
+            div.innerHTML = `<span style="color:var(--primary); font-weight:bold; font-size:0.65rem;">${data.user_name}</span><br><span style="color:#fff">${data.content}</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73) || (e.ctrlKey && e.shiftKey && e.keyCode == 74) || (e.ctrlKey && e.keyCode == 85)) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        (function() {
+            let path = window.location.pathname;
+            if (path.endsWith('.html') || path.endsWith('/index')) {
+                let newPath = path.replace(/\.html$/, '').replace(/\/index$/, '/');
+                window.history.replaceState(null, '', newPath + window.location.search + window.location.hash);
+            }
+        })();
+
+        checkSession();
+        initIndexChat();
+    </script>
 </body>
 </html>
