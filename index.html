@@ -1141,7 +1141,6 @@
         </div>
     </section>
 
-    <!-- CINTA TÁCTICA ANIMADA -->
     <div class="ticker-strip reveal">
         <div class="ticker-box">
             <div class="ticker-track">
@@ -1180,7 +1179,6 @@
         </div>
     </section>
 
-    <!-- NUEVA SECCIÓN: ORIGEN & LORE -->
     <section class="lore-section reveal" id="lore">
         <div class="lore-panel">
             <div class="lore-grid">
@@ -1212,7 +1210,6 @@
         </div>
     </section>
 
-    <!-- NUEVA SECCIÓN: DOCTRINA OPERATIVA -->
     <section class="doctrine-section reveal" id="doctrina">
         <div class="section-header" style="padding: 0; margin-bottom: 24px;">
             <span class="section-tag">// PROTOCOLO DE MISIÓN</span>
@@ -1419,11 +1416,20 @@
         }, { once: true });
 
         async function checkSession() {
-            const { data: { user } } = await _supabase.auth.getUser();
+            const { data: { user }, error } = await _supabase.auth.getUser();
+            if (error) {
+                console.warn('Supabase sesión:', error.message);
+                return;
+            }
             if (user) {
                 document.getElementById('auth-guest').style.display = 'none';
                 document.getElementById('auth-user').style.display = 'inline-block';
-                let { data: profile } = await _supabase.from('perfiles').select('handle').eq('id', user.id).single();
+                const { data: profile, error: profError } = await _supabase
+                    .from('perfiles')
+                    .select('handle')
+                    .eq('id', user.id)
+                    .single();
+                if (profError) console.warn('Supabase perfil:', profError.message);
                 document.getElementById('nav-username').innerText = (profile?.handle || user.email.split('@')[0]).toUpperCase();
             }
         }
@@ -1434,9 +1440,27 @@
         }
 
         async function initIndexChat() {
-            let { data: msgs } = await _supabase.from('mensajes').select('*').order('created_at', { ascending: true }).limit(20);
-            if (msgs) msgs.forEach(m => renderMsg(m));
-            _supabase.channel('public-chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, payload => renderMsg(payload.new)).subscribe();
+            const container = document.getElementById('chatMessages');
+            const { data: msgs, error } = await _supabase
+                .from('mensajes')
+                .select('*')
+                .order('created_at', { ascending: true })
+                .limit(20);
+
+            if (error) {
+                console.error('Supabase mensajes:', error.message);
+                container.innerHTML = `<div class="msg" style="border-left-color:#ff4444;">Enlace sin conexión: ${error.message}</div>`;
+            } else if (msgs && msgs.length > 0) {
+                container.innerHTML = '';
+                msgs.forEach(m => renderMsg(m));
+            } else {
+                container.innerHTML = `<div class="msg">Enlace conectado. Sin transmisiones recientes.</div>`;
+            }
+
+            _supabase
+                .channel('public-chat')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, payload => renderMsg(payload.new))
+                .subscribe();
         }
 
         function renderMsg(data) {
@@ -1468,3 +1492,4 @@
     </script>
 </body>
 </html>
+```[cite: 2]
