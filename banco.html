@@ -4,101 +4,305 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Irathiens | Financial Command Center</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg: #04080f;
             --primary: #ff9a1f;
-            --primary-dim: rgba(255, 154, 31, 0.1);
+            --primary-dim: rgba(255, 154, 31, 0.12);
             --accent: #00f2ff;
             --danger: #ff4444;
             --success: #00ff88;
-            --glass: rgba(6, 11, 20, 0.8);
+            --glass: rgba(6, 11, 20, 0.84);
             --border: rgba(255, 154, 31, 0.3);
             --font-main: 'Inter', sans-serif;
             --font-hud: 'Orbitron', sans-serif;
+            --font-display: 'Syne', 'Orbitron', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
 
-        * { box-sizing: border-box; cursor: crosshair; }
+        * {
+            box-sizing: border-box;
+            cursor: crosshair;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
-            margin: 0;
             background-color: var(--bg);
-            background-image: linear-gradient(rgba(255, 154, 31, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 154, 31, 0.05) 1px, transparent 1px);
+            background-image:
+                linear-gradient(rgba(255, 154, 31, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 154, 31, 0.055) 1px, transparent 1px);
             background-size: 50px 50px;
             color: #fff;
             font-family: var(--font-main);
-            padding: 0;
+            min-height: 100vh;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        /* BARRA SUPERIOR DE TELEMETRÍA */
+        #topTelemetryBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+            box-shadow: 0 0 12px var(--primary);
+            z-index: 2000;
+            transition: width 0.1s linear;
+        }
+
+        /* CAPAS DE FONDO CYBERPUNK / VERSO */
+        #gridCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        .crt-scan {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(0, 242, 255, 0.018) 4px
+            );
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 154, 31, 0.09), transparent 45%),
+                radial-gradient(circle at 88% 20%, rgba(0, 242, 255, 0.06), transparent 45%),
+                radial-gradient(circle at center, transparent 35%, rgba(4, 8, 15, 0.88) 100%);
+            z-index: -1;
+            pointer-events: none;
         }
 
         /* --- NAVIGATION BAR --- */
         nav {
             background: rgba(0, 0, 0, 0.9);
             border-bottom: 2px solid var(--primary);
-            padding: 15px 20px;
+            padding: 15px 22px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             position: sticky;
             top: 0;
             z-index: 1000;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.65);
         }
 
-        .nav-links { display: flex; gap: 20px; }
+        .nav-brand {
+            font-family: var(--font-hud);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transform: skewX(-8deg);
+        }
+
+        .nav-pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: blinkDot 1.8s infinite;
+        }
+
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
         .nav-links a {
             color: #fff;
             text-decoration: none;
             font-family: var(--font-hud);
             font-size: 0.75rem;
-            letter-spacing: 1px;
-            transition: 0.3s;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            position: relative;
+            padding: 5px 2px;
+            transition: color 0.25s ease, transform 0.25s ease, text-shadow 0.25s ease;
         }
-        .nav-links a:hover, .nav-links a.active { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.25s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+            transform: skewX(-8deg);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
 
         /* --- LAYOUT --- */
-        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 20px 60px 20px;
+        }
 
-        header {
+        header.cmd-header {
             display: flex;
             justify-content: space-between;
-            align-items: center; /* Alineación centrada para el logo y texto */
-            margin-bottom: 30px;
+            align-items: center;
+            margin-bottom: 24px;
             border-left: 5px solid var(--primary);
-            padding-left: 15px;
+            padding: 8px 0 8px 18px;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 16px;
+            position: relative;
         }
 
         .header-brand {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 16px;
         }
 
         .org-logo {
-            width: 60px; /* Tamaño adaptado para el header */
+            width: 62px;
             height: auto;
-            filter: drop-shadow(0 0 10px var(--primary-dim));
+            filter: drop-shadow(0 0 12px rgba(255, 154, 31, 0.35));
+            transition: transform 0.35s ease, filter 0.35s ease;
+        }
+
+        .org-logo:hover {
+            transform: scale(1.08) rotate(-5deg);
+            filter: drop-shadow(0 0 18px rgba(255, 154, 31, 0.6));
+        }
+
+        .gta-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            color: #04080f;
+            background: var(--accent);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            letter-spacing: 1.5px;
+            transform: skewX(-14deg);
+            margin-bottom: 5px;
+        }
+
+        .gta-tag span {
+            display: inline-block;
+            transform: skewX(14deg);
         }
 
         .header-title h1 {
-            font-family: var(--font-hud);
-            font-size: clamp(1.2rem, 5vw, 2.2rem);
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 4.5vw, 2.35rem);
+            font-weight: 800;
             margin: 0;
-            letter-spacing: 3px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            transform: skewX(-5deg);
             color: var(--primary);
-            text-shadow: 0 0 20px var(--primary-dim);
+            text-shadow: 3px 3px 0 rgba(255, 154, 31, 0.18), 0 0 22px var(--primary-dim);
+            animation: titleGlitch 7s infinite;
+        }
+
+        @keyframes titleGlitch {
+            0%, 95%, 100% {
+                text-shadow: 3px 3px 0 rgba(255, 154, 31, 0.18), 0 0 22px var(--primary-dim);
+            }
+            96% {
+                text-shadow: -3px 0 var(--primary), 3px 0 var(--accent);
+            }
+            97% {
+                text-shadow: 3px 0 var(--accent), -3px 0 var(--primary);
+            }
+        }
+
+        .system-status {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            transform: skewX(-6deg);
+        }
+
+        .system-status > div {
+            transform: skewX(6deg);
+        }
+
+        /* CINTA DE TELEMETRÍA ANIMADA */
+        .fin-ticker {
+            background: rgba(6, 11, 20, 0.85);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            padding: 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .fin-ticker-track {
+            display: flex;
+            width: max-content;
+            gap: 36px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            text-transform: uppercase;
+            animation: scrollTicker 28s linear infinite;
+        }
+
+        .fin-ticker:hover .fin-ticker-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollTicker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
 
         /* --- RESPONSIVE GRID --- */
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
+            gap: 18px;
         }
 
         @media (max-width: 1024px) {
@@ -110,61 +314,157 @@
 
         @media (max-width: 600px) {
             .dashboard-grid { grid-template-columns: 1fr; }
-            .card { grid-column: span 1 !important; }
-            .nav-links { gap: 10px; }
-            .nav-links a { font-size: 0.6rem; }
-            header { flex-direction: column; align-items: flex-start; }
-            .system-status { text-align: left; font-size: 0.7rem; }
-            .org-logo { width: 45px; } /* Logo más pequeño en móvil */
+            .card { grid-column: span 1 !important; padding: 18px; }
+            .nav-links { gap: 12px; }
+            .nav-links a { font-size: 0.65rem; }
+            .nav-brand { font-size: 0.75rem; }
+            header.cmd-header { flex-direction: column; align-items: flex-start; }
+            .header-title h1 { transform: none; }
+            .system-status { text-align: left; font-size: 0.72rem; transform: none; width: 100%; }
+            .system-status > div { transform: none; }
+            .org-logo { width: 46px; }
         }
 
+        /* --- TARJETAS ESTILO HUD / GTA 6 --- */
         .card {
             background: var(--glass);
             border: 1px solid var(--border);
-            padding: 20px;
+            padding: 22px;
             position: relative;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), transparent);
+            transform: scaleX(0.35);
+            transform-origin: left;
+            transition: transform 0.35s ease;
         }
 
         .card::after {
-            content: ""; position: absolute; top: -1px; right: -1px;
-            width: 15px; height: 15px; border-top: 2px solid var(--primary); border-right: 2px solid var(--primary);
+            content: "";
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 16px;
+            height: 16px;
+            border-top: 2px solid var(--primary);
+            border-right: 2px solid var(--primary);
+            transition: width 0.25s ease, height 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 22px rgba(255, 154, 31, 0.14);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover::after {
+            width: 24px;
+            height: 24px;
         }
 
         .label {
             font-family: var(--font-hud);
-            font-size: 0.65rem;
-            color: #888;
-            margin-bottom: 10px;
-            display: block;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #9fb3c8;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             letter-spacing: 2px;
+        }
+
+        .label::after {
+            content: '//';
+            font-family: var(--font-mono);
+            color: var(--primary);
+            opacity: 0.7;
         }
 
         .big-value {
             font-family: var(--font-hud);
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-size: clamp(1.25rem, 3.8vw, 1.85rem);
+            font-weight: 700;
             color: #fff;
             word-break: break-all;
+            text-shadow: 0 0 14px rgba(255, 154, 31, 0.18);
         }
 
+        /* BARRA DE RECURSOS ANIMADA */
         .division-bar {
-            height: 12px;
-            background: #111;
-            margin: 15px 0;
+            height: 14px;
+            background: rgba(4, 8, 15, 0.9);
+            border: 1px solid rgba(255, 154, 31, 0.2);
+            margin: 16px 0;
             display: flex;
             border-radius: 2px;
             overflow: hidden;
+            position: relative;
         }
 
-        .div-militar { width: 50%; background: var(--primary); }
-        .div-mineria { width: 30%; background: var(--accent); }
-        .div-logistica { width: 20%; background: #fff; }
+        .division-bar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0px,
+                transparent 18px,
+                rgba(4, 8, 15, 0.45) 19px,
+                rgba(4, 8, 15, 0.45) 20px
+            );
+            pointer-events: none;
+        }
 
+        .div-militar {
+            width: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 12px rgba(255, 154, 31, 0.45);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .div-mineria {
+            width: 30%;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(0, 242, 255, 0.4);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .div-logistica {
+            width: 20%;
+            background: #fff;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dept-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            font-family: var(--font-mono);
+            flex-wrap: wrap;
+            gap: 8px;
+            color: #cbd8e6;
+        }
+
+        /* TABLA DE AUDITORÍA */
         .table-container {
             width: 100%;
             overflow-x: auto;
-            margin-top: 15px;
+            margin-top: 12px;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -176,32 +476,52 @@
 
         .audit-table th {
             font-family: var(--font-hud);
-            font-size: 0.6rem;
+            font-size: 0.62rem;
+            letter-spacing: 1.5px;
             text-align: left;
-            padding: 10px;
+            padding: 12px 10px;
             background: var(--primary-dim);
             color: var(--primary);
+            border-bottom: 1px solid var(--border);
         }
 
         .audit-table td {
             padding: 12px 10px;
             font-family: var(--font-mono);
-            font-size: 0.75rem;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.76rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background 0.2s ease, padding-left 0.2s ease;
         }
 
-        .system-status {
-            text-align: right;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            color: var(--accent);
+        .audit-table tbody tr:hover td {
+            background: rgba(255, 154, 31, 0.07);
+        }
+
+        /* SCROLL REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
 
+<div id="topTelemetryBar"></div>
+<canvas id="gridCanvas"></canvas>
+<div class="crt-scan"></div>
+<div class="ambient-glow"></div>
+
 <nav>
-    <div style="font-family: var(--font-hud); color: var(--primary); font-weight: bold; font-size: 0.9rem;">IRATHIENS_FINANZAS</div>
+    <div class="nav-brand">
+        <span class="nav-pulse"></span>
+        <span>IRATHIENS_FINANZAS</span>
+    </div>
     <div class="nav-links">
         <a href="index.html">INICIO</a>
         <a href="Members.html">FLOTA</a>
@@ -209,62 +529,79 @@
 </nav>
 
 <div class="container">
-    <header>
+    <header class="cmd-header reveal">
         <div class="header-brand">
             <img src="logo.png" alt="Logo" class="org-logo">
             <div class="header-title">
-                <span style="font-family: var(--font-mono); color: var(--accent); font-size: 0.7rem;">SECURE_PROTOCOL: ENABLED</span>
+                <div class="gta-tag"><span>SECURE_PROTOCOL: ENABLED // STAR CITIZEN</span></div>
                 <h1>FINANZAS DE LA ORG</h1>
             </div>
         </div>
         <div class="system-status">
-            TIME: <span id="clock">00:00:00</span><br>
-            NET: <span style="color: var(--success);">CONNECTED</span>
+            <div>
+                TIME: <span id="clock">00:00:00</span><br>
+                NET: <span style="color: var(--success);">CONNECTED</span>
+            </div>
         </div>
     </header>
 
+    <div class="fin-ticker reveal">
+        <div class="fin-ticker-track">
+            <span>/// TESORERÍA CORPORATIVA IRATHIENS</span>
+            <span>/// AUDITORÍA aUEC EN TIEMPO REAL</span>
+            <span>/// DIVISIONES: MILITAR · INDUSTRIAL · LOGÍSTICA</span>
+            <span>/// ENLACE SEGURO ACTIVO</span>
+            <span>/// TESORERÍA CORPORATIVA IRATHIENS</span>
+            <span>/// AUDITORÍA aUEC EN TIEMPO REAL</span>
+            <span>/// DIVISIONES: MILITAR · INDUSTRIAL · LOGÍSTICA</span>
+            <span>/// ENLACE SEGURO ACTIVO</span>
+        </div>
+    </div>
+
     <div class="dashboard-grid">
-        <div class="card">
+        <div class="card tilt-card reveal">
             <span class="label">CAPITAL_DISPONIBLE</span>
             <div class="big-value" id="capital-display" style="color: var(--primary);">0 aUEC</div>
-            <div id="usd-value" style="font-size: 0.7rem; color: #aaa; margin-top: 5px; font-family: var(--font-mono);">VALOR_ESTIMADO: $0.00 USD</div>
+            <div id="usd-value" style="font-size: 0.72rem; color: #aaa; margin-top: 8px; font-family: var(--font-mono);">VALOR_ESTIMADO: $0.00 USD</div>
         </div>
 
-        <div class="card" style="grid-column: span 2;">
+        <div class="card tilt-card reveal" style="grid-column: span 2;">
             <span class="label">RECURSOS_DEPARTAMENTO</span>
             <div class="division-bar">
                 <div class="div-militar"></div>
                 <div class="div-mineria"></div>
                 <div class="div-logistica"></div>
             </div>
-            <div style="display:flex; justify-content: space-between; font-size: 0.6rem; font-family: var(--font-mono); flex-wrap: wrap; gap: 5px;">
-                <span>● MIL (50%)</span>
-                <span>● IND (30%)</span>
-                <span>● LOG (20%)</span>
+            <div class="dept-legend">
+                <span style="color: var(--primary);">● MIL (50%)</span>
+                <span style="color: var(--accent);">● IND (30%)</span>
+                <span style="color: #fff;">● LOG (20%)</span>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card tilt-card reveal">
             <span class="label">GASTOS_OPERATIVOS</span>
             <div class="big-value" id="gastos-display" style="color: var(--danger);">-0</div>
-            <span style="font-size: 0.6rem; color: #777;">CICLO_MENSUAL_ACTUAL</span>
+            <span style="font-size: 0.65rem; color: #8899ad; font-family: var(--font-mono); display: block; margin-top: 6px;">CICLO_MENSUAL_ACTUAL</span>
         </div>
 
-        <div class="card" style="grid-column: span 3; height: 350px;">
+        <div class="card reveal" style="grid-column: span 3; height: 350px;">
             <span class="label">HISTORIAL_RESERVAS</span>
-            <canvas id="mainChart"></canvas>
-        </div>
-
-        <div class="card">
-            <span class="label">PROYECCIÓN_NETA</span>
-            <div id="profit-status" style="font-size: 0.8rem; font-family: var(--font-mono);">
-                ANÁLISIS_DE_FLUJO...<br>
-                <span style="color: var(--success);">ESTABLE</span><br>
-                <span style="font-size: 0.6rem; color: #555;">UPTIME: 99.9%</span>
+            <div style="height: calc(100% - 26px);">
+                <canvas id="mainChart"></canvas>
             </div>
         </div>
 
-        <div class="card" style="grid-column: span 4;">
+        <div class="card tilt-card reveal">
+            <span class="label">PROYECCIÓN_NETA</span>
+            <div id="profit-status" style="font-size: 0.82rem; font-family: var(--font-mono); line-height: 1.7;">
+                ANÁLISIS_DE_FLUJO...<br>
+                <span style="color: var(--success); font-weight: 700;">ESTABLE</span><br>
+                <span style="font-size: 0.65rem; color: #788ca3;">UPTIME: 99.9%</span>
+            </div>
+        </div>
+
+        <div class="card reveal" style="grid-column: span 4;">
             <span class="label">REGISTRO_DE_TRANSACCIONES</span>
             <div class="table-container">
                 <table class="audit-table">
@@ -284,18 +621,100 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     const SB_URL = 'https://dfizvgagofsctgwzksgd.supabase.co';
-    const SB_KEY = 'sb_publishable_3iByg_zBXp4C-SCtfeIiDw_NeyfB3wR'; 
+    const SB_KEY = 'sb_publishable_3iByg_zBXp4C-SCtfeIiDw_NeyfB3wR';
     const _supabase = supabase.createClient(SB_URL, SB_KEY);
     let miGrafico;
 
+    /* BARRA SUPERIOR DE SCROLL */
+    const telemetryBar = document.getElementById('topTelemetryBar');
+    window.addEventListener('scroll', () => {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+        telemetryBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    /* PARTICULAS CYBERPUNK / VERSO */
+    const canvas = document.getElementById('gridCanvas');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+
+    function resizeGridCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeGridCanvas);
+    resizeGridCanvas();
+
+    for (let i = 0; i < 65; i++) {
+        sparks.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vy: -(Math.random() * 0.55 + 0.15),
+            vx: (Math.random() - 0.5) * 0.3,
+            size: Math.random() * 1.8 + 0.5,
+            cyan: Math.random() > 0.72,
+            alpha: Math.random() * 0.65 + 0.2
+        });
+    }
+
+    function animateSparks() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        sparks.forEach(s => {
+            s.x += s.vx;
+            s.y += s.vy;
+            if (s.y < -10) {
+                s.y = canvas.height + 10;
+                s.x = Math.random() * canvas.width;
+            }
+            if (s.x < 0) s.x = canvas.width;
+            if (s.x > canvas.width) s.x = 0;
+
+            ctx.fillStyle = s.cyan
+                ? `rgba(0, 242, 255, ${s.alpha * 0.75})`
+                : `rgba(255, 154, 31, ${s.alpha})`;
+            ctx.fillRect(s.x, s.y, s.size, s.size * 2.2);
+        });
+        requestAnimationFrame(animateSparks);
+    }
+    animateSparks();
+
+    /* EFECTO TILT 3D SUTIL EN ESCRITORIO */
+    if (window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `perspective(900px) rotateX(${-y * 5}deg) rotateY(${x * 5}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    }
+
+    /* SCROLL REVEAL */
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => entry.target.classList.add('visible'), idx * 60);
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* RELOJ */
     function updateClock() {
         document.getElementById('clock').innerText = new Date().toLocaleTimeString();
     }
+    updateClock();
     setInterval(updateClock, 1000);
 
+    /* DATOS Y GRÁFICO */
     async function actualizarData() {
         const { data: capData } = await _supabase.from('tesoreria_corp').select('cantidad').eq('id', 1).single();
         if (!capData) return;
@@ -310,17 +729,18 @@
         document.getElementById('gastos-display').innerText = new Intl.NumberFormat('de-DE').format(totalGastos);
 
         const { data: trans } = await _supabase.from('transacciones').select('*').order('created_at', { ascending: false }).limit(8);
-        document.getElementById('audit-table-body').innerHTML = trans.map(t => `
+        const safeTrans = trans || [];
+        document.getElementById('audit-table-body').innerHTML = safeTrans.map(t => `
             <tr>
                 <td>#${t.id.toString().slice(-4)}</td>
                 <td>${new Date(t.created_at).toLocaleDateString()}</td>
                 <td>${t.entidad || 'ADM'}</td>
                 <td>${t.concepto || 'S/C'}</td>
-                <td style="color: ${t.valor < 0 ? 'var(--danger)' : 'var(--success)'}">${new Intl.NumberFormat('de-DE').format(t.valor)}</td>
+                <td style="color: ${t.valor < 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: 700;">${new Intl.NumberFormat('de-DE').format(t.valor)}</td>
             </tr>
         `).join('');
 
-        dibujarGrafico(cap, trans);
+        dibujarGrafico(cap, safeTrans);
     }
 
     function dibujarGrafico(capActual, transacciones) {
@@ -329,35 +749,44 @@
         let labels = ['AHORA'];
 
         [...transacciones].forEach((t, i) => {
-            if(i < 6) {
+            if (i < 6) {
                 saldo -= t.valor;
                 saldos.unshift(saldo);
-                labels.unshift(new Date(t.created_at).toLocaleDateString([], {day:'2-digit', month:'short'}));
+                labels.unshift(new Date(t.created_at).toLocaleDateString([], { day: '2-digit', month: 'short' }));
             }
         });
 
-        const ctx = document.getElementById('mainChart').getContext('2d');
+        const ctxChart = document.getElementById('mainChart').getContext('2d');
         if (miGrafico) miGrafico.destroy();
-        miGrafico = new Chart(ctx, {
+        miGrafico = new Chart(ctxChart, {
             type: 'line',
             data: {
                 labels: labels,
                 datasets: [{
                     data: saldos,
                     borderColor: '#ff9a1f',
-                    backgroundColor: 'rgba(255, 154, 31, 0.1)',
+                    backgroundColor: 'rgba(255, 154, 31, 0.14)',
+                    borderWidth: 2.5,
                     fill: true,
                     tension: 0.4,
-                    pointRadius: 2
+                    pointRadius: 3.5,
+                    pointBackgroundColor: '#00f2ff',
+                    pointBorderColor: '#ff9a1f'
                 }]
             },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { font: { size: 9 }, color: '#666' } },
-                    y: { ticks: { font: { size: 9 }, color: '#666' } }
+                    x: {
+                        grid: { color: 'rgba(255, 154, 31, 0.08)' },
+                        ticks: { font: { size: 9, family: 'JetBrains Mono' }, color: '#9fb3c8' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 154, 31, 0.08)' },
+                        ticks: { font: { size: 9, family: 'JetBrains Mono' }, color: '#9fb3c8' }
+                    }
                 }
             }
         });
@@ -368,7 +797,3 @@
 </script>
 </body>
 </html>
-
-
-
-
